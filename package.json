@@ -22,7 +22,8 @@
     "analytics": "tsx src/cli/index.ts analytics",
     "migrate": "tsx src/cli/index.ts migrate",
     "dry-run": "tsx src/cli/index.ts dry-run",
-    "scheduler:unlock": "tsx src/cli/index.ts unlock"
+    "scheduler:unlock": "tsx src/cli/index.ts unlock",
+    "linkedin:oauth": "node scripts/linkedin-oauth-callback.mjs"
   },
   "keywords": [
     "ai",
