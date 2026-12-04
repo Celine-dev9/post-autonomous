@@ -229,7 +229,39 @@ Located in [`.github/workflows/`](file:///c:/Users/USER/Desktop/peeples%20sites/
 
 ---
 
-## 11. Security & Operational Safety
+## 11. Vercel Deployment & Manual Trigger
+
+The project is a headless Node.js application, not a long-running Vercel server. Deploying it to Vercel provides a small landing page and a protected endpoint that dispatches the existing GitHub Actions publishing workflow. GitHub Actions remains responsible for scheduled runs, avoiding duplicate schedules and Vercel function timeouts.
+
+Configure these Vercel environment variables:
+
+- `PUBLISH_TRIGGER_SECRET`: a strong random secret used to authorize manual requests.
+- `GITHUB_ACTIONS_TOKEN`: a GitHub token with **Actions: write** access to this repository.
+- `GITHUB_REPOSITORY`: repository in `owner/repository` format.
+- `GITHUB_REF` (optional): branch to dispatch; defaults to `main`.
+
+Trigger a dry run (the safe default):
+
+```bash
+curl -X POST https://<your-vercel-domain>/api/publish \
+  -H "Authorization: Bearer <PUBLISH_TRIGGER_SECRET>" \
+  -H "Content-Type: application/json"
+```
+
+For a live publishing run, explicitly set `dry_run` to `false`:
+
+```bash
+curl -X POST https://<your-vercel-domain>/api/publish \
+  -H "Authorization: Bearer <PUBLISH_TRIGGER_SECRET>" \
+  -H "Content-Type: application/json" \
+  -d '{"dry_run":false,"posts_count":1}'
+```
+
+A successful response means GitHub accepted the workflow dispatch; the actual run and its result are tracked in GitHub Actions. Keep the existing GitHub Actions schedule enabled; do not add a duplicate Vercel Cron schedule.
+
+---
+
+## 12. Security & Operational Safety
 
 - **Secret Masking**: The custom logger automatically scrubs authorization tokens, Bearer headers, and API keys before outputting to stdout or disk.
 - **AES-256-GCM Encryption**: OAuth refresh tokens in database repositories are encrypted using `TOKEN_ENCRYPTION_KEY`.
@@ -240,7 +272,7 @@ Located in [`.github/workflows/`](file:///c:/Users/USER/Desktop/peeples%20sites/
 
 ---
 
-## 12. Free-Tier-First Cost Breakdown
+## 13. Free-Tier-First Cost Breakdown
 
 | Service | Free Tier Allowance | Strategy |
 |---------|---------------------|----------|
@@ -252,6 +284,6 @@ Located in [`.github/workflows/`](file:///c:/Users/USER/Desktop/peeples%20sites/
 
 ---
 
-## 13. License
+## 14. License
 
 MIT License. Designed and engineered for autonomous social media publishing.
